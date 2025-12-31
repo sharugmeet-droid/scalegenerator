@@ -1,0 +1,69 @@
+import java.util.Scanner
+
+val NOTES = listOf(
+    "C", "C#", "D", "D#", "E",
+    "F", "F#", "G", "G#", "A", "A#", "B"
+)
+
+fun generateScale(root: String, intervals: List<Int>): List<String> {
+    val scale = mutableListOf<String>()
+    var index = NOTES.indexOf(root)
+
+    if (index == -1) {
+        println("Invalid root note!")
+        return emptyList()
+    }
+
+    scale.add(NOTES[index])
+    for (step in intervals) {
+        index = (index + step) % NOTES.size
+        scale.add(NOTES[index])
+    }
+    return scale
+}
+
+fun generateChord(root: String, type: String): List<String> {
+    val intervals = when (type.lowercase()) {
+        "major" -> listOf(4, 3)
+        "minor" -> listOf(3, 4)
+        "diminished" -> listOf(3, 3)
+        "augmented" -> listOf(4, 4)
+        else -> emptyList()
+    }
+    return generateScale(root, intervals)
+}
+
+fun main() {
+    val scanner = Scanner(System.`in`)
+
+    println("=== Musical Scale & Chord Generator ===")
+
+    print("Enter root note (C, C#, D, ...): ")
+    val root = scanner.nextLine().uppercase()
+
+    println("\nChoose option:")
+    println("1. Major Scale")
+    println("2. Minor Scale")
+    println("3. Chord Generator")
+    print("Enter choice: ")
+    val choice = scanner.nextInt()
+    scanner.nextLine()
+
+    when (choice) {
+        1 -> {
+            val majorScale = generateScale(root, listOf(2, 2, 1, 2, 2, 2, 1))
+            println("Major Scale: ${majorScale.joinToString(" ")}")
+        }
+        2 -> {
+            val minorScale = generateScale(root, listOf(2, 1, 2, 2, 1, 2, 2))
+            println("Minor Scale: ${minorScale.joinToString(" ")}")
+        }
+        3 -> {
+            print("Enter chord type (Major / Minor / Diminished / Augmented): ")
+            val type = scanner.nextLine()
+            val chord = generateChord(root, type)
+            println("${type.capitalize()} Chord: ${chord.joinToString(" ")}")
+        }
+        else -> println("Invalid choice")
+    }
+}
